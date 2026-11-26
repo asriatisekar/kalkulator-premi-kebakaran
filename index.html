@@ -3,15 +3,42 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kalkulator Premi Kebakaran · Demo</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#edf4f3;color:#183335;font:1rem/1.5 system-ui,sans-serif}main{max-width:980px;margin:auto;padding:clamp(24px,5vw,64px) 20px}h1{font-size:clamp(2rem,5vw,3.3rem);letter-spacing:-.045em;line-height:1.05;margin:0}header{margin-bottom:24px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}form,section{padding:24px;border-radius:18px;background:white}section{background:#143b3e;color:white}h2{margin-top:0}label{display:block;margin-bottom:14px;font-weight:600}input,select,button,textarea{font:inherit;padding:9px;border-radius:8px}input,select,textarea{width:100%;display:block;margin-top:4px;border:1px solid #9db2b2;background:white;color:#173436}button{background:#16675d;color:white;border:0;padding:11px 16px;cursor:pointer;font-weight:700}section button{background:#baf0d8;color:#143b3e}strong{font-size:2rem;color:#baf0d8}dl div{display:flex;justify-content:space-between;gap:14px;border-bottom:1px solid #ffffff33;padding:7px 0}dd{margin:0;text-align:right}textarea{margin-top:12px}[hidden]{display:none!important}@media(max-width:700px){.grid{grid-template-columns:1fr}}
+<style> 
+*{box-sizing:border-box}
+body{margin:0;background:#f3f8fd;color:#0b2851;font:1rem/1.55 system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:clamp(22px,5vw,62px) 20px}
+header{position:relative;isolation:isolate;overflow:hidden;padding:clamp(24px,6vw,60px);margin-bottom:22px;border-radius:28px;background:radial-gradient(ellipse at 100% 0%,#087cbb,transparent 66%),linear-gradient(125deg,#0a244a,#204cc5);color:#fff}
+header::after{content:"";position:absolute;z-index:-1;width:440px;height:440px;top:-235px;right:-140px;border:1px solid #ffffff58;border-radius:50%;box-shadow:0 0 0 25px #61def71a,0 0 0 54px #61def71a,0 0 0 83px #61def712;pointer-events:none}
+h1{max-width:650px;font-size:clamp(2.2rem,6vw,4.3rem);line-height:1.02;letter-spacing:-.055em;margin:0}
+header p{color:#e5f7ff;margin:16px 0 0}
+.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:start}
+form,section{min-width:0;padding:clamp(20px,4vw,34px);border-radius:24px;box-shadow:0 12px 32px #0b285113}
+form{background:#fff;border:1px solid #dce8f7}
+section{background:#0b2851;color:#fff;border:1px solid #204977}
+h2{margin:0 0 18px;font-size:1.4rem;letter-spacing:-.025em}
+label{display:block;margin-bottom:15px;font-weight:650}
+input,select,button,textarea{font:inherit}
+input,select,textarea{width:100%;display:block;margin-top:5px;padding:10px 12px;border:1px solid #bacde6;border-radius:10px;background:#f6faff;color:#0b2851}
+select{appearance:none;padding-right:36px;background-image:linear-gradient(45deg,transparent 50%,#1c4cca 50%),linear-gradient(135deg,#1c4cca 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+button{display:block;width:100%;border:0;border-radius:11px;padding:12px 16px;background:#214ed1;color:#fff;font-weight:750;cursor:pointer}
+button:hover{background:#183dae}
+section button{background:#61def7;color:#0a244a}
+section button:hover{background:#9aeaff}
+:focus-visible{outline:3px solid #1b7fd5;outline-offset:3px}
+strong{display:block;color:#61def7;font-size:clamp(1.9rem,4vw,2.75rem);letter-spacing:-.045em;overflow-wrap:anywhere}
+section p{color:#e1efff}
+dl div{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid #ffffff27}
+dd{margin:0;text-align:right;font-weight:650;overflow-wrap:anywhere}
+textarea{margin-top:12px;resize:vertical}
+[hidden]{display:none!important}
+@media(max-width:700px){.grid{grid-template-columns:1fr}}
 </style>
 <main>
-<header><h1>Kalkulator Premi Kebakaran</h1><p>Demo publik dengan tarif dan biaya admin dummy untuk simulasi.</p></header>
+<header><h1>Kalkulator Premi Kebakaran</h1><p>Hitung perkiraan premi dan biaya admin untuk Marketing.</p></header>
 <div class="grid">
 <form id="calculator">
 <h2>Data perhitungan</h2>
-<label>Asuransi<select name="insurer" required><option value="">Pilih asuransi</option><option>Asuransi A</option><option>Asuransi B</option><option>Asuransi C</option></select></label>
+<label>Asuransi<select name="insurer" required><option value="">Pilih asuransi</option><option>Raksa</option><option>Cakrawala</option><option>Sompo</option></select></label>
 <label>Okupasi<select name="occupancy" required><option value="">Pilih okupasi</option><option>Rumah Tinggal</option><option>Kantor</option><option>Ruko/Toko</option><option>Gudang Pribadi</option></select></label>
 <label id="floorField" hidden>Jumlah lantai kantor<input name="floors" type="number" min="1" step="1" disabled></label>
 <label>Nilai bangunan (Rp)<input name="building" inputmode="numeric" placeholder="Contoh 500.000.000" required></label>
@@ -25,7 +52,7 @@
 </main>
 <script>
 const rates = {'Rumah Tinggal':0.0004,Kantor:0.0006,'Ruko/Toko':0.0012,'Gudang Pribadi':0.001};
-const fees = {'Asuransi A':25000,'Asuransi B':35000,'Asuransi C':45000};
+const fees = {'Raksa':40000,'Cakrawala':40000,'Sompo':30000};
 const extensionOne = 0.00002;
 const extensionTwo = 0.0003;
 function estimate(insurer, occupancy, floors, building, months, grouping) {
