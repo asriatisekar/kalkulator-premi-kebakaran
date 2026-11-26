@@ -51,10 +51,10 @@ textarea{margin-top:12px;resize:vertical}
 </div>
 </main>
 <script>
-const rates = {'Rumah Tinggal':0.0004,Kantor:0.0006,'Ruko/Toko':0.0012,'Gudang Pribadi':0.001};
+const rates = {'Rumah Tinggal':0.02940,Kantor:0.03680,'Ruko/Toko':0.15200,'Gudang Pribadi':0.11270};
 const fees = {'Raksa':40000,'Cakrawala':40000,'Sompo':30000};
-const extensionOne = 0.00002;
-const extensionTwo = 0.0003;
+const extensionOne = 0.00100;
+const extensionTwo = 0.05000;
 function estimate(insurer, occupancy, floors, building, months, grouping) {
   if (occupancy === 'Kantor' && floors >= 6) {
     return {error:floors === 6 ? 'Kantor tepat 6 lantai perlu konfirmasi.' : 'Kantor di atas 6 lantai berada di luar cakupan simulasi.'};
