@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalkulator Premi Kebakaran · Demo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf4f3;color:#183335;font:1rem/1.5 system-ui,sans-serif}main{max-width:980px;margin:auto;padding:clamp(24px,5vw,64px) 20px}h1{font-size:clamp(2rem,5vw,3.3rem);letter-spacing:-.045em;line-height:1.05;margin:0}header{margin-bottom:24px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}form,section{padding:24px;border-radius:18px;background:white}section{background:#143b3e;color:white}h2{margin-top:0}label{display:block;margin-bottom:14px;font-weight:600}input,select,button,textarea{font:inherit;padding:9px;border-radius:8px}input,select,textarea{width:100%;display:block;margin-top:4px;border:1px solid #9db2b2;background:white;color:#173436}button{background:#16675d;color:white;border:0;padding:11px 16px;cursor:pointer;font-weight:700}section button{background:#baf0d8;color:#143b3e}strong{font-size:2rem;color:#baf0d8}dl div{display:flex;justify-content:space-between;gap:14px;border-bottom:1px solid #ffffff33;padding:7px 0}dd{margin:0;text-align:right}textarea{margin-top:12px}[hidden]{display:none!important}@media(max-width:700px){.grid{grid-template-columns:1fr}}
+</style>
+<main>
+<header><h1>Kalkulator Premi Kebakaran</h1><p>Demo publik dengan tarif dan biaya admin dummy untuk simulasi.</p></header>
+<div class="grid">
+<form id="calculator">
+<h2>Data perhitungan</h2>
+<label>Asuransi<select name="insurer" required><option value="">Pilih asuransi</option><option>Asuransi A</option><option>Asuransi B</option><option>Asuransi C</option></select></label>
+<label>Okupasi<select name="occupancy" required><option value="">Pilih okupasi</option><option>Rumah Tinggal</option><option>Kantor</option><option>Ruko/Toko</option><option>Gudang Pribadi</option></select></label>
+<label id="floorField" hidden>Jumlah lantai kantor<input name="floors" type="number" min="1" step="1" disabled></label>
+<label>Nilai bangunan (Rp)<input name="building" inputmode="numeric" placeholder="Contoh 500.000.000" required></label>
+<label>Tenor (bulan)<input name="months" type="number" min="1" step="1" placeholder="Contoh 24" required></label>
+<label>Grouping Due Date<select name="grouping"><option value="no">Tidak</option><option value="yes">Ya, tambah premi 15 hari</option></select></label>
+<button>Hitung estimasi</button>
+</form>
+<section aria-labelledby="result-title"><h2 id="result-title">Hasil simulasi</h2><p id="message" role="status">Isi data untuk menghitung estimasi.</p>
+<div id="result" hidden><strong id="total"></strong><dl id="details"></dl><p>Tarif simulasi. Premi final mengikuti quotation asuransi.</p><button type="button" id="copy">Salin estimasi</button><textarea id="fallback" aria-label="Teks estimasi" rows="6" readonly hidden></textarea></div></section>
+</div>
+</main>
+<script>
+const rates = {'Rumah Tinggal':0.0004,Kantor:0.0006,'Ruko/Toko':0.0012,'Gudang Pribadi':0.001};
+const fees = {'Asuransi A':25000,'Asuransi B':35000,'Asuransi C':45000};
+const extensionOne = 0.00002;
+const extensionTwo = 0.0003;
+function estimate(insurer, occupancy, floors, building, months, grouping) {
+  if (occupancy === 'Kantor' && floors >= 6) {
+    return {error:floors === 6 ? 'Kantor tepat 6 lantai perlu konfirmasi.' : 'Kantor di atas 6 lantai berada di luar cakupan simulasi.'};
+  }
+  const rate = rates[occupancy] + extensionOne + extensionTwo;
+  const annual = building * rate;
+  const premium = annual * months / 12;
+  const extra = grouping ? annual * 15 / 365 : 0;
+  const admin = fees[insurer];
+  return {rate, premium, extra, admin, total:premium + extra + admin};
+}
+const form = document.querySelector('#calculator');
+const fields = form.elements;
+const result = document.querySelector('#result');
+const message = document.querySelector('#message');
+const fallback = document.querySelector('#fallback');
+const copy = document.querySelector('#copy');
+const money = new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:2,minimumFractionDigits:0});
+const percentage = new Intl.NumberFormat('id-ID',{style:'percent',maximumFractionDigits:5});
+let summary = '';
+form.addEventListener('input', () => {
+  const office = fields.occupancy.value === 'Kantor';
+  document.querySelector('#floorField').hidden = !office;
+  fields.floors.disabled = !office;
+  fields.floors.required = office;
+  result.hidden = true;
+  message.textContent = 'Klik Hitung estimasi untuk melihat hasil.';
+});
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  result.hidden = true;
+  const input = fields.building.value.trim();
+  const building = Number(input.replaceAll('.', ''));
+  if (!/^\d+$|^\d{1,3}(\.\d{3})+$/.test(input) || !Number.isSafeInteger(building) || building < 1) {
+    message.textContent = 'Masukkan nilai bangunan dalam rupiah, misalnya 500.000.000.';
+    return;
+  }
+  const {insurer,occupancy,floors,months,grouping} = fields;
+  const grouped = grouping.value === 'yes';
+  const value = estimate(insurer.value,occupancy.value,Number(floors.value),building,Number(months.value),grouped);
+  if (value.error) {
+    message.textContent = value.error;
+    return;
+  }
+  const rows = [['Total rate per tahun',percentage.format(value.rate)],['Premi sesuai tenor',money.format(value.premium)]];
+  if (grouped) rows.push(['Tambahan premi 15 hari',money.format(value.extra)]);
+  rows.push(['Biaya admin',money.format(value.admin)]);
+  document.querySelector('#details').replaceChildren(...rows.map(([label, amount]) => {
+    const row = document.createElement('div');
+    const term = document.createElement('dt');
+    const detail = document.createElement('dd');
+    term.textContent = label;
+    detail.textContent = amount;
+    row.append(term, detail);
+    return row;
+  }));
+  const total = money.format(value.total);
+  document.querySelector('#total').textContent = total;
+  summary = ['Simulasi premi kebakaran (tarif dummy)',
+    'Asuransi: ' + insurer.value, 'Okupasi: ' + occupancy.value,
+    'Nilai bangunan: ' + money.format(building), 'Tenor: ' + months.value + ' bulan',
+    'Grouping Due Date: ' + (grouped ? 'Ya' : 'Tidak'),
+    ...rows.map(([label, amount]) => label + ': ' + amount),
+    'Total estimasi: ' + total, 'Premi final mengikuti quotation asuransi.'].join('\n');
+  message.textContent = '';
+  fallback.hidden = true;
+  copy.textContent = 'Salin estimasi';
+  result.hidden = false;
+});
+copy.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(summary);
+    copy.textContent = 'Estimasi tersalin';
+  } catch {
+    fallback.value = summary;
+    fallback.hidden = false;
+    fallback.select();
+  }
+});
+</script>
+</html>
