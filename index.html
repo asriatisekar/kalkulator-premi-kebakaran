@@ -39,7 +39,7 @@ textarea{margin-top:12px;resize:vertical}
 <form id="calculator">
 <h2>Data perhitungan</h2>
 <label>Asuransi<select name="insurer" required><option value="">Pilih asuransi</option><option>Raksa</option><option>Cakrawala</option><option>Sompo</option></select></label>
-<label>Okupasi<select name="occupancy" required><option value="">Pilih okupasi</option><option>Rumah Tinggal</option><option>Kantor</option><option>Ruko/Toko</option><option>Gudang Pribadi</option></select></label>
+<label>Okupasi<select name="occupancy" required><option value="">Pilih okupasi</option><option>Rumah Tinggal</option><option>Kantor</option><option>Ruko/Toko</option><option>Kontrakan/Kosan</option><option>Gudang Pribadi</option></select></label>
 <label id="floorField" hidden>Jumlah lantai kantor<input name="floors" type="number" min="1" step="1" disabled></label>
 <label>Nilai bangunan (Rp)<input name="building" inputmode="numeric" placeholder="Contoh 500.000.000" required></label>
 <label>Tenor (bulan)<input name="months" type="number" min="1" step="1" placeholder="Contoh 24" required></label>
@@ -51,7 +51,7 @@ textarea{margin-top:12px;resize:vertical}
 </div>
 </main>
 <script>
-const rates = {'Rumah Tinggal':0.000294,Kantor:0.000368,'Ruko/Toko':0.00152,'Gudang Pribadi':0.001127};
+const rates = {'Rumah Tinggal':0.000294,Kantor:0.000368,'Ruko/Toko':0.00152,'Gudang Pribadi':0.001127, 'Kontrakan/Kosan':0.000478};
 const fees = {'Raksa':40000,'Cakrawala':40000,'Sompo':30000};
 const extensionOne = 0.00001;
 const extensionTwo = 0.0005;
